@@ -32,6 +32,18 @@ test.describe('Frontend', () => {
     await expect(stops.first().getByRole('link', { name: /Directions/ })).toHaveAttribute('href', /destination=/)
   })
 
+  test('on a 1366×768 laptop the sticky map column fits between the navigation and the bottom of the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await page.goto('http://localhost:3000/guides/antwerpen')
+    await page.evaluate(() => window.scrollTo(0, 900))
+    await page.waitForTimeout(500)
+    const nav = (await page.locator('nav').first().boundingBox())!
+    const map = (await page.locator('svg[aria-label="Walking map of Antwerp"]').boundingBox())!
+    const lastButton = (await page.getByRole('link', { name: /Google Maps/ }).last().boundingBox())!
+    expect(map.y).toBeGreaterThanOrEqual(nav.y + nav.height - 8)
+    expect(lastButton.y + lastButton.height).toBeLessThanOrEqual(768)
+  })
+
   test('Guides is in the navigation and lists Antwerp', async ({ page }) => {
     await page.goto('http://localhost:3000')
     // Checks the link, not a click: no nav link (Adventures included) navigates from the home page under headless dev.

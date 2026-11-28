@@ -5,41 +5,60 @@ import type { CityGuide, CityMap, GeoPoint } from '@/types/content';
 import { EXTRA_META, EXTRA_TYPES } from '@/lib/guideExtras';
 import { spread } from './TripSchematicMap';
 
-const W = 800;
-const R = 14; // stop marker radius in viewBox units
-const STREET_WIDTH: Record<string, number> = { primary: 3, secondary: 2.5, tertiary: 1.75, pedestrian: 3.5 };
+// Design width: every size below is in px at this width. A phone shows the map ~0.7×, a desktop column ~1.2×,
+// so markers stay a 24 px tap target on a 343 px phone map (CityGuideMap.test.tsx pins this).
+const W = 480;
+const R = 16; // stop marker radius
+const XR = 11; // extra marker radius
+const STREET_WIDTH: Record<string, number> = { primary: 2, secondary: 1.6, tertiary: 1.1, pedestrian: 2.2 };
 
 export default function CityGuideMap({ guide, map }: { guide: CityGuide; map: CityMap }) {
   const [west, south, east, north] = map.bbox;
   const frame = { type: 'MultiPoint' as const, coordinates: [[west, south], [east, north]] };
   const projection = geoMercator().fitWidth(W, frame);
   const path = geoPath(projection).digits(1);
-  const [[x0, y0], [x1, y1]] = path.bounds(frame);
+  let [[x0, y0], [x1, y1]] = path.bounds(frame);
+  // Keep the frame between 5:3 landscape and square by adding context, so a north-south walk can't make the map taller than the screen.
+  // ponytail: the added context comes from fetch-city's 2 km clamp box; a walk ~5 km long in one direction would show its edges.
+  const [w, h] = [x1 - x0, y1 - y0];
+  if (h > w) [x0, x1] = [x0 - (h - w) / 2, x1 + (h - w) / 2];
+  else if (h < w * 0.6) [y0, y1] = [y0 - (w * 0.6 - h) / 2, y1 + (w * 0.6 - h) / 2];
+  const k = (x1 - x0) / W; // keeps markers the same on-screen size however wide the frame got
   // Cut shapes to the frame (plus a margin so the cut edge isn't visible); fetch-city only clamped them to a wider box.
-  projection.clipExtent([[x0 - 10, y0 - 10], [x1 + 10, y1 + 10]]);
+  projection.clipExtent([[x0 - 10 * k, y0 - 10 * k], [x1 + 10 * k, y1 + 10 * k]]);
   const xy = (p: GeoPoint) => {
     const [x, y] = projection(p) ?? [NaN, NaN];
     return { x, y };
   };
 
-  const projected = guide.stops.map((s) => xy(s.location));
-  const placed = spread(projected, R * 2.2);
-  const extras = guide.extras.map((e) => ({ ...e, ...xy(e.location) }));
+  // Stops and extras are pushed apart together, so a tip next to a stop isn't hidden under its marker.
+  const projected = [...guide.stops, ...guide.extras].map((s) => xy(s.location));
+  const placed = spread(projected, R * 2.2 * k);
+  const n = guide.stops.length;
   const usedTypes = EXTRA_TYPES.filter((t) => guide.extras.some((e) => e.type === t));
+  const leader = (i: number) => {
+    const [p, o] = [placed[i], projected[i]];
+    return (p.x !== o.x || p.y !== o.y) && <line x1={o.x} y1={o.y} x2={p.x} y2={p.y} stroke="#4C3A7A" strokeWidth={k} />;
+  };
 
   return (
     <>
-      <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="block w-full h-auto" role="img" aria-label={`Walking map of ${guide.title}`}>
+      <svg
+        viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`}
+        className="block w-full h-auto lg:max-h-[calc(100vh-21rem)]" // sticky top, legend and the Maps buttons take the other 21rem
+        role="group"
+        aria-label={`Walking map of ${guide.title}`}
+      >
         <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="#F7F5F0" />
         {map.parks.map((ring, i) => (
           <path key={i} d={path({ type: 'Polygon', coordinates: [ring] }) ?? ''} fill="#DCEBD5" />
         ))}
         {map.water.map((ring, i) => (
-          <path key={i} data-role="water" d={path({ type: 'Polygon', coordinates: [ring] }) ?? ''} fill="#CFE6E6" stroke="#9CCBCB" />
+          <path key={i} data-role="water" d={path({ type: 'Polygon', coordinates: [ring] }) ?? ''} fill="#CFE6E6" stroke="#9CCBCB" strokeWidth={k} />
         ))}
         <g fill="none" stroke="#D6D1C4" strokeLinecap="round" strokeLinejoin="round">
           {map.streets.map((s, i) => (
-            <path key={i} d={path({ type: 'LineString', coordinates: s.coords }) ?? ''} strokeWidth={STREET_WIDTH[s.kind] ?? 1.5} />
+            <path key={i} d={path({ type: 'LineString', coordinates: s.coords }) ?? ''} strokeWidth={(STREET_WIDTH[s.kind] ?? 1) * k} />
           ))}
         </g>
         <path
@@ -47,38 +66,39 @@ export default function CityGuideMap({ guide, map }: { guide: CityGuide; map: Ci
           d={path({ type: 'LineString', coordinates: map.path }) ?? ''}
           fill="none"
           stroke="#F57D50"
-          strokeWidth={5}
-          strokeDasharray="0 9"
+          strokeWidth={4 * k}
+          strokeDasharray={`0 ${7 * k}`}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         {guide.labels.map((l) => {
           const { x, y } = xy(l.location);
           return (
-            <text key={l.text} x={x} y={y} textAnchor="middle" fontSize={14} fontStyle="italic" fill="#3A7F86" stroke="#FFFFFF" strokeWidth={3} paintOrder="stroke" pointerEvents="none">
+            <text key={l.text} x={x} y={y} textAnchor="middle" fontSize={12 * k} fontStyle="italic" fill="#3A7F86" stroke="#FFFFFF" strokeWidth={3 * k} paintOrder="stroke" pointerEvents="none">
               {l.text}
             </text>
           );
         })}
-        {extras.map((e) => {
+        {guide.extras.map((e, j) => {
           const { Icon } = EXTRA_META[e.type];
+          const p = placed[n + j];
           return (
             <g key={e.name} data-role="extra">
               <title>{e.name}</title>
-              <circle cx={e.x} cy={e.y} r={10} fill="#2A9D8F" stroke="#FFFFFF" strokeWidth={2} />
-              <Icon x={e.x - 6} y={e.y - 6} size={12} color="#FFFFFF" strokeWidth={2.5} />
+              {leader(n + j)}
+              <circle data-role="extra-marker" cx={p.x} cy={p.y} r={XR * k} fill="#2A9D8F" stroke="#FFFFFF" strokeWidth={2 * k} />
+              <Icon x={p.x - 6.5 * k} y={p.y - 6.5 * k} size={13 * k} color="#FFFFFF" strokeWidth={2.5} />
             </g>
           );
         })}
         {guide.stops.map((stop, i) => {
           const p = placed[i];
-          const o = projected[i];
           return (
             <a key={i} href={`#stop-${i + 1}`} className="group">
               <title>{stop.name}</title>
-              {(p.x !== o.x || p.y !== o.y) && <line x1={o.x} y1={o.y} x2={p.x} y2={p.y} stroke="#4C3A7A" strokeWidth={1} />}
-              <circle data-role="stop-marker" cx={p.x} cy={p.y} r={R} fill="#F57D50" stroke="#FFFFFF" strokeWidth={3} className="transition-colors group-hover:fill-[#4C3A7A]" />
-              <text x={p.x} y={p.y} dy="0.35em" textAnchor="middle" fontSize={14} fontWeight={700} fill="#FFFFFF" pointerEvents="none">
+              {leader(i)}
+              <circle data-role="stop-marker" cx={p.x} cy={p.y} r={R * k} fill="#F57D50" stroke="#FFFFFF" strokeWidth={3 * k} className="transition-colors group-hover:fill-[#4C3A7A]" />
+              <text x={p.x} y={p.y} dy="0.35em" textAnchor="middle" fontSize={15 * k} fontWeight={700} fill="#FFFFFF" pointerEvents="none">
                 {i + 1}
               </text>
             </a>
