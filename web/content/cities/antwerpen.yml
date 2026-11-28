@@ -1,0 +1,69 @@
+# Draft proposal: check each location (Google Maps → right-click → copy "lat, lng", then swap to [lng, lat])
+# and rewrite the texts. After moving or adding a stop, re-run: pnpm tsx scripts/fetch-city.ts antwerpen
+title: Antwerp
+status: draft
+country: belgium
+description: "One walking day through Antwerp, from the railway cathedral through the old town to the docks."
+walk:
+  distance: 4 km
+  duration: 3–4 hours (without stops)
+stops:
+  - name: Antwerpen-Centraal
+    location: [4.4211, 51.2172]
+    description: "Start under the dome of what is often called the most beautiful station in the world."
+  - name: Meir
+    location: [4.4090, 51.2182]
+    description: "Antwerp's main shopping street, lined with grand 18th and 19th century buildings."
+  - name: Rubenshuis
+    location: [4.4105, 51.2174]
+    description: "The home and studio of Peter Paul Rubens, with a baroque garden."
+  - name: Groenplaats
+    location: [4.4013, 51.2193]
+    description: "Square with a statue of Rubens and the best view of the cathedral tower."
+  - name: Cathedral of Our Lady
+    location: [4.4005, 51.2203]
+    description: "Gothic cathedral holding four Rubens paintings."
+  - name: Grote Markt
+    location: [4.3996, 51.2213]
+    description: "The guild houses, the city hall and the Brabo fountain."
+  - name: Vleeshuis
+    location: [4.3990, 51.2228]
+    description: "The old butchers' guild hall, now a museum of music and sound."
+  - name: Het Steen
+    location: [4.3972, 51.2227]
+    description: "The medieval castle on the Scheldt, with a walk along the river quays."
+  - name: Sint-Pauluskerk
+    location: [4.4012, 51.2240]
+    description: "Church with a baroque interior and a calvary garden."
+  - name: MAS
+    location: [4.4048, 51.2289]
+    description: "Museum aan de Stroom. The rooftop is free and looks out over the city and the port."
+  - name: Red Star Line Museum
+    location: [4.4030, 51.2331]
+    description: "The story of the emigrants who left Europe for America from this quay."
+extras:
+  - name: Frituur No. 1
+    type: eat
+    location: [4.3986, 51.2198]
+    description: "Belgian fries done properly."
+  - name: Café Kulminator
+    type: drink
+    location: [4.4005, 51.2155]
+    description: "Beer bar with a cellar of aged bottles."
+  - name: Het Elfde Gebod
+    type: drink
+    location: [4.4008, 51.2206]
+    description: "Bar full of religious statues at the foot of the cathedral."
+  - name: Kloosterstraat
+    type: shop
+    location: [4.3940, 51.2173]
+    description: "Street of antique, vintage and design shops."
+  - name: Plantin-Moretus Museum
+    type: see
+    location: [4.3976, 51.2183]
+    description: "Printing house and UNESCO world heritage site, with the oldest printing presses in the world."
+labels:
+  - text: Scheldt
+    location: [4.3935, 51.2235]
+  - text: Eilandje
+    location: [4.4065, 51.2315]

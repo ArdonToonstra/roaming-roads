@@ -1,7 +1,8 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import yaml from 'js-yaml'
-import type { Trip, Country, Accommodation, MediaItem } from '@/types/content'
+import type { Trip, Country, Accommodation, MediaItem, CityGuide, CityMap } from '@/types/content'
+import { EXTRA_TYPES } from '@/lib/guideExtras'
 
 /**
  * Server-only content loading. The site's source of truth is the YAML in
@@ -85,8 +86,44 @@ const trips = new Map(
     }),
 )
 
+const isPoint = (p: unknown) =>
+  Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === 'number' && Number.isFinite(n))
+
+/** Content mistakes fail the build with the file and stop named, instead of rendering a map with a hole in it. */
+export function checkGuide(raw: any, slug: string): void {
+  const where = `content/cities/${slug}.yml`
+  if (!Array.isArray(raw?.stops) || raw.stops.length < 2) throw new Error(`${where}: a walk needs at least 2 stops`)
+  raw.stops.forEach((s: any, i: number) => {
+    if (!s?.name || !isPoint(s.location)) throw new Error(`${where}: stop ${i + 1} needs a name and location: [lng, lat]`)
+  })
+  ;(raw.extras ?? []).forEach((e: any, i: number) => {
+    if (!e?.name || !isPoint(e.location) || !EXTRA_TYPES.includes(e.type))
+      throw new Error(`${where}: extra ${i + 1} needs a name, location: [lng, lat] and type: ${EXTRA_TYPES.join(' | ')}`)
+  })
+}
+
+function hydrateGuide(raw: any, slug: string): CityGuide {
+  checkGuide(raw, slug)
+  return {
+    ...raw,
+    id: slug,
+    slug,
+    country: raw.country ? countries.get(raw.country) : undefined,
+    coverImage: media(raw.coverImage),
+    walk: raw.walk ?? {},
+    stops: raw.stops.map((s: any) => ({
+      ...s,
+      gallery: (s.gallery ?? []).map((f: string) => media(f)).filter(Boolean),
+    })),
+    extras: raw.extras ?? [],
+    labels: raw.labels ?? [],
+  }
+}
+
+const guides = new Map([...loadDir<any>('cities')].map(([slug, g]) => [slug, hydrateGuide(g, slug)] as const))
+
 /** Drafts are visible while developing, never in a production build. */
-const visible = (t: Trip) => !IS_PROD || t.status === 'published' || t.status === 'coming_soon'
+const visible = (t: { status: Trip['status'] }) => !IS_PROD || t.status === 'published' || t.status === 'coming_soon'
 
 export interface TripCollection {
   docs: Trip[]
@@ -127,4 +164,21 @@ export const data = {
 
   /** Slugs of the trips that get their own page in a production build. */
   getTripSlugs: async (): Promise<string[]> => [...trips.values()].filter(visible).map((t) => t.slug),
+
+  getGuides: async (): Promise<CityGuide[]> => [...guides.values()].filter(visible),
+
+  getGuide: async (slug: string): Promise<CityGuide | null> => {
+    const guide = guides.get(slug)
+    if (!guide) return null
+    return IS_PROD && guide.status !== 'published' ? null : guide
+  },
+
+  /** Slugs of the guides that get their own page in a production build. */
+  getGuideSlugs: async (): Promise<string[]> => [...guides.values()].filter(visible).map((g) => g.slug),
+
+  /** The OSM map data for a guide, or null if scripts/fetch-city.ts hasn't been run for it yet. */
+  getCityMap: async (slug: string): Promise<CityMap | null> => {
+    const file = join(process.cwd(), 'src', 'data', 'cities', `${slug}.json`)
+    return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as CityMap) : null
+  },
 }
