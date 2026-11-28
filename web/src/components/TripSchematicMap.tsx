@@ -87,7 +87,7 @@ function corePolygons(f: Feature<Geometry>, steps: [number, number][]): Feature<
 }
 
 // ponytail: naive O(n²) repulsion so stacked markers stay readable; fine for itineraries of ~50 steps.
-function spread(points: { x: number; y: number }[], gap: number) {
+export function spread(points: { x: number; y: number }[], gap: number) {
   const out = points.map((p) => ({ ...p }));
   for (let iter = 0; iter < 30; iter++) {
     for (let i = 0; i < out.length; i++) {
