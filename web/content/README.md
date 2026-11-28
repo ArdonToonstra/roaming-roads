@@ -43,3 +43,14 @@ of truth for what components can render.
 A trip's `status` controls visibility: `draft` trips never build in
 production, `coming_soon` trips render as a locked preview, and `published`
 trips are fully live.
+
+## Adding or editing a city guide
+
+1. Create or edit `cities/<slug>.yml` (copy `antwerpen.yml`). Stops are the walk
+   in order; `extras` are loose tips (`type`: eat, drink, shop or see); `labels`
+   put text such as a river name on the map. All locations are `[lng, lat]`.
+2. After adding or moving a stop or extra, regenerate the map data:
+   `pnpm tsx scripts/fetch-city.ts <slug>`. It fetches OpenStreetMap water,
+   parks and streets plus a walking route, writes `src/data/cities/<slug>.json`,
+   and prints the walking distance for `walk.distance`. Commit the JSON; the
+   unit tests fail while it is out of date.

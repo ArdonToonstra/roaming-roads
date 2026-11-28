@@ -5,7 +5,7 @@ status: draft
 country: belgium
 description: "One walking day through Antwerp, from the railway cathedral through the old town to the docks."
 walk:
-  distance: 4 km
+  distance: 4.5 km
   duration: 3–4 hours (without stops)
 stops:
   - name: Antwerpen-Centraal
