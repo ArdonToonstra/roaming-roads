@@ -1,7 +1,7 @@
 # Draft proposal: check each location (Google Maps → right-click → copy "lat, lng", then swap to [lng, lat])
 # and rewrite the texts. After moving or adding a stop, re-run: pnpm tsx scripts/fetch-city.ts antwerpen
 title: Antwerp
-status: draft
+status: published
 country: belgium
 description: "Our favourite squares, cafés, restaurants and things to do in Antwerp, plus a walk to tie the city together."
 mapsList: https://www.google.com/maps/placelists/list/wfC3Y3g2pUQzaODd4f998N1R5KDs-Q
