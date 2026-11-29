@@ -67,6 +67,12 @@ export default function Navigation() {
               >
                 Globe
               </Link>
+              <Link
+                href="/guides"
+                className="font-medium text-gray-700 hover:text-orange-500 transition-colors"
+              >
+                Guides
+              </Link>
             </div>
 
             {/* Center Logo */}
@@ -129,6 +135,13 @@ export default function Navigation() {
                   onClick={closeMenu}
                 >
                   Globe
+                </Link>
+                <Link
+                  href="/guides"
+                  className="block px-3 py-2 text-gray-700 hover:text-orange-500 hover:bg-gray-50 rounded-md transition-colors text-center"
+                  onClick={closeMenu}
+                >
+                  Guides
                 </Link>
                 <Link
                   href="/about"

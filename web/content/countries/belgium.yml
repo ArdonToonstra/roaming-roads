@@ -1,0 +1,19 @@
+name: Belgium
+countryCode: BEL
+capital: Brussels
+capitalLocation:
+  - 4.3517
+  - 50.8503
+currency: EUR
+currencyName: Euro
+officialLanguages:
+  - language: Dutch
+  - language: French
+  - language: German
+visaRequirements: "From EU: no visa requirements"
+safetyLevel: very_safe
+bestTimeToVisit:
+  - april
+  - may
+  - june
+  - september

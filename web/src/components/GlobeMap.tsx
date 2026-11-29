@@ -1,6 +1,6 @@
 'use client';
 // Spinnable schematic globe for /globe, in the same style as TripSchematicMap: visited countries in white,
-// one marker per trip. Drag to rotate; picking a trip (on the globe or in the list) flies the globe there.
+// one marker per trip. Drag to rotate; picking a trip marker flies the globe there.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -94,8 +94,7 @@ export default function GlobeMap({ trips, visitedIds }: { trips: GlobeTrip[]; vi
   const popupAt = isClient && selected && visible.includes(selected) ? projection(selected.coord) : null;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
-      <div className="relative w-full max-w-[720px] mx-auto lg:sticky lg:top-28">
+      <div className="relative w-full max-w-[720px] mx-auto">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -169,29 +168,6 @@ export default function GlobeMap({ trips, visitedIds }: { trips: GlobeTrip[]; vi
         </div>
       )}
       </div>
-
-      <aside>
-        <ul className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 shadow-sm">
-          {trips.map((t) => (
-            <li key={t.slug}>
-              <button
-                type="button"
-                onClick={() => flyTo(t)}
-                aria-pressed={selected?.slug === t.slug}
-                className={`w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-gray-50 ${selected?.slug === t.slug ? 'bg-gray-50 font-semibold' : ''}`}
-              >
-                <span className="text-gray-800">{t.title}</span>
-                {t.status === 'coming_soon' ? (
-                  <Clock size={14} className="text-gray-400 shrink-0" aria-label="Coming soon" />
-                ) : (
-                  t.period && <span className="text-xs text-gray-500 whitespace-nowrap">{t.period}</span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    </div>
   );
 }
 
