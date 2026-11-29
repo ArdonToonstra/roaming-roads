@@ -100,6 +100,10 @@ export function checkGuide(raw: any, slug: string): void {
     if (!e?.name || !isPoint(e.location) || !EXTRA_TYPES.includes(e.type))
       throw new Error(`${where}: extra ${i + 1} needs a name, location: [lng, lat] and type: ${EXTRA_TYPES.join(' | ')}`)
   })
+  ;(raw.recommendations ?? []).forEach((r: any, i: number) => {
+    if (!r?.title || !Array.isArray(r.items) || !r.items.every((x: any) => x?.name))
+      throw new Error(`${where}: recommendation ${i + 1} needs a title and items that each have a name`)
+  })
 }
 
 function hydrateGuide(raw: any, slug: string): CityGuide {
@@ -111,6 +115,7 @@ function hydrateGuide(raw: any, slug: string): CityGuide {
     country: raw.country ? countries.get(raw.country) : undefined,
     coverImage: media(raw.coverImage),
     walk: raw.walk ?? {},
+    recommendations: raw.recommendations ?? [],
     stops: raw.stops.map((s: any) => ({
       ...s,
       gallery: (s.gallery ?? []).map((f: string) => media(f)).filter(Boolean),

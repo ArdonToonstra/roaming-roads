@@ -26,6 +26,9 @@ test('checkGuide names the file and the stop on bad content', () => {
   expect(() =>
     checkGuide({ stops: [stop('A'), stop('B')], extras: [{ name: 'C', location: [4.4, 51.2], type: 'bar' }] }, 'x'),
   ).toThrow('content/cities/x.yml: extra 1 needs a name, location: [lng, lat] and type: eat | drink | shop | see')
+  expect(() => checkGuide({ stops: [stop('A'), stop('B')], recommendations: [{ title: 'Eat', items: [{ description: 'no name' }] }] }, 'x')).toThrow(
+    'content/cities/x.yml: recommendation 1 needs a title and items that each have a name',
+  )
   expect(() => checkGuide({ stops: [stop('A'), stop('B')] }, 'x')).not.toThrow()
 })
 

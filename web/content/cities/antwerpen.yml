@@ -3,10 +3,187 @@
 title: Antwerp
 status: draft
 country: belgium
-description: "One walking day through Antwerp, from the railway cathedral through the old town to the docks."
+description: "Our favourite squares, cafés, restaurants and things to do in Antwerp, plus a walk to tie the city together."
+mapsList: https://www.google.com/maps/placelists/list/wfC3Y3g2pUQzaODd4f998N1R5KDs-Q
 walk:
+  description: "One walking day through Antwerp, from the railway cathedral through the old town to the docks."
   distance: 4.5 km
   duration: 3–4 hours (without stops)
+# Overview page, in this order. Each item name links to a Google Maps search ("<name>, Antwerp"); maps: "<query>" searches
+# for something else instead, maps: false gives no link. Items marked "# check" were placed in a section by name only.
+recommendations:
+  - title: The liveliest squares
+    intro: "Squares packed with cafés and restaurants, the places to sit outside with a drink."
+    items:
+      - name: Marnixplaats
+      - name: Troonplaats
+      - name: Mechelseplein
+      - name: Dageraadplaats
+      - name: Vrijdagmarkt
+      - name: Sint-Jorispoort
+      - name: MAS
+        description: "The area around the museum on Eilandje."
+      - name: Het Pakt
+        description: "Old warehouse site full of bars and restaurants."
+  - title: Things to do
+    items:
+      - name: Beer tour by scooter
+        description: "Ride an e-step past breweries and other good cafés."
+        maps: false
+      - name: Sint-Annatunnel
+        description: "The pedestrian tunnel under the Scheldt. Very old wooden escalators take you 30 metres down into one long tiled tube that looks great. Cross to Linkeroever for the skyline view; it is much greener over there, perfect on hot days. Free."
+      - name: Ruien
+        description: "Walk beneath the city through the old covered canals, a huge tunnel system."
+      - name: Vogelenmarkt
+        description: "Antwerp has a market culture all of its own, best on Saturday or Sunday. Drink cava and eat cheese croquettes among the well-off. It does not get more Belgian."
+      - name: Galgenweel
+        description: "Wakeboarding and beach bars in summer."
+      - name: MAS
+        description: "The exhibitions are always free, and so is the roof, with a view over Antwerp and far beyond."
+      - name: KMSKA
+        description: "Royal Museum of Fine Arts Antwerp."
+      - name: FOMU
+        description: "The photography museum."
+      - name: The theatres
+        description: "Antwerp has a remarkable number of theatres; check what is on."
+        maps: false
+  - title: Free things
+    intro: "Besides the free ones above:"
+    items:
+      - name: Parks
+        description: "Walk to one of the many parks and soak up the atmosphere: Rivierenhof, Middelheim, or closer in, Stadspark, the new park on the Zuiderdokken or Park Spoor Noord. Drinking in public is allowed in Belgium, so grab a beer at a supermarket on the way and taste the local beers on a much smaller budget than café prices."
+        maps: false
+      - name: The old town
+        description: "Lovely to wander, but it spans several neighbourhoods, so on foot it adds up quickly."
+        maps: false
+      - name: Cogels-Osylei
+        description: "Old, architecturally beautiful streets near Berchem station, with an interesting history and a quirky museum-like house. On the way to the Zomerfabriek there is a long street of graffiti and street art."
+      - name: Eilandje
+        description: "Watch the boats and stroll around the harbour (and go up the MAS). The cycle bridge to Park Spoor Noord, the London Bridge and the Havenhuis are hidden gems in an area full of striking modern architecture. The Felixpakhuis has a great alley."
+      - name: Borgerhout galleries
+        description: "Lots of galleries, and every month or so an art weekend when they all open for free. Zomer van Antwerpen also runs free events all summer, in a different neighbourhood each day."
+        maps: false
+      - name: Universiteit Antwerpen Stadscampus
+        description: "A bit of a Belgian Hogwarts: an inner courtyard surrounded by very old buildings. The beguinage nearby is lovely too, but opens at odd times."
+      - name: Sint-Pauluskerk
+        description: "Many churches are free to visit; this one holds several famous paintings."
+      - name: DIVA silent garden
+        description: "A free, quiet garden behind the DIVA museum, rare in the bustle of the city."
+      - name: The eruv
+        description: "Follow the cables of the Jewish eruv through the neighbourhood around Centraal station and discover some Jewish culture and history, with shops you will not often see elsewhere. Free tours exist too."
+        maps: false
+  - title: Coffee and brunch
+    items:
+      - name: Kaffeenini
+      - name: Barnini
+      - name: Kolonel
+        description: "Coffee bar and roastery."
+      - name: Butchers Coffee
+      - name: Charlie's
+      - name: Mirlo's
+      - name: Kloonies
+      - name: Sunhouse
+      - name: Bar Stark
+      - name: Bar Leon
+  - title: Where to eat
+    items:
+      - name: Arte
+        description: "Italian."
+      - name: Fiskebar
+        description: "Fish."
+      - name: Pristine
+        description: "Fine dining."
+      - name: Soma
+        description: "Fine dining."
+      - name: Het Elfde Gebod
+        description: "Beer and a bite."
+      - name: August
+        description: "Pricey but a great place: chic restaurant and hotel, with wellness."
+      - name: Humm
+        description: "The perfect lunch spot."
+      - name: Orso
+        description: "The best pizzas."
+      - name: Graanmarkt 13
+      - name: Brasserie Appelmans
+      - name: Ciro's
+        description: "Belgian and French classics."
+      - name: De 7 Schaken
+        description: "Regional cooking."
+      - name: Dim Dining
+        description: "Sushi."
+      - name: Mission Masala
+        description: "Indian."
+      - name: Yalla Yalla
+        description: "Lebanese."
+      - name: BÚN
+        description: "Vietnamese."
+      - name: Camino
+        description: "Vietnamese and Korean."
+      - name: Black Smoke
+        description: "Barbecue."
+      - name: Frituur Tina
+        description: "Fries."
+      - name: Roest
+      - name: Restaurant Veranda
+      - name: Barchel
+      - name: Tinsel
+      - name: Poule & Poulette # check
+      - name: De Serre # check
+      - name: Copper # check
+      - name: Native # check
+      - name: Rocky # check
+      - name: St. Vincents # check
+  - title: Where to drink
+    items:
+      - name: De Vagant
+        description: "Jenever café."
+      - name: Bar Burbure
+        description: "Cocktails."
+      - name: Het Elfde Gebod
+        description: "A drink and a snack."
+      - name: Jazzcafé De Muze
+        description: "Jazz in the centre."
+      - name: Brouwerij De Koninck
+      - name: Seef Brouwerij
+      - name: Bar Paniek
+      - name: Cabardouche
+      - name: Spéciale Belge Taproom
+        description: "At Het Pakt."
+      - name: Antwerpse Brouw Compagnie
+        description: "Brewery and taproom."
+      - name: Het Archief
+        description: "Wine bar."
+      - name: Glou Glou
+      - name: Bar'rique
+      - name: Heilig Huisken
+      - name: Café Mombasa
+      - name: Caffè Barbossa
+      - name: Bar Salon
+      - name: Het Pakt
+        description: "Plenty of bars in one spot."
+  - title: Nights out and culture
+    intro: "For parties, check the Resident Advisor guide."
+    items:
+      - name: Rubenshuis
+        description: "Museum in the home of Rubens."
+      - name: Club Ampère
+        description: "The best club."
+      - name: Garage Klub
+      - name: Capital
+        description: "Club."
+      - name: Club Vaag
+        description: "Not great, too small."
+  - title: Where to sleep
+    intro: "A hotel around Marnixplaats or Troonplaats is perfect."
+    items:
+      - name: Soul Suites for Sleep
+        description: "Fun hotel."
+      - name: August
+        description: "Seriously expensive."
+      - name: Yellow Submarine
+        description: "Central boutique hotel."
+      - name: B&B Hotel Antwerpen Centrum
+        description: "Budget chain hotel."
 stops:
   - name: Antwerpen-Centraal
     location: [4.4211, 51.2172]

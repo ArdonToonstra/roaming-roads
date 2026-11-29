@@ -46,8 +46,10 @@ trips are fully live.
 
 ## Adding or editing a city guide
 
-1. Create or edit `cities/<slug>.yml` (copy `antwerpen.yml`). Stops are the walk
-   in order; `extras` are loose tips (`type`: eat, drink, shop or see); `labels`
+1. Create or edit `cities/<slug>.yml` (copy `antwerpen.yml`). `recommendations`
+   are the themed lists on the guide's overview page (each item's name links to a
+   Google Maps search unless it has `maps: false`). Stops are the walk at
+   `/guides/<slug>/walk`, in order; `extras` are loose tips (`type`: eat, drink, shop or see); `labels`
    put text such as a river name on the map. All locations are `[lng, lat]`.
 2. After adding or moving a stop or extra, regenerate the map data:
    `pnpm tsx scripts/fetch-city.ts <slug>`. It fetches OpenStreetMap water,

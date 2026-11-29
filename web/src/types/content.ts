@@ -170,6 +170,20 @@ export interface GuideExtra {
   description?: string
 }
 
+/** One of our picks on a guide's overview page; the name links to a Maps search for "<name>, <city>", for `maps` instead, or nowhere if `maps: false`. */
+export interface GuidePick {
+  name: string
+  description?: string
+  maps?: false | string
+}
+
+/** A themed list of picks ("Where to eat"). */
+export interface GuideSection {
+  title: string
+  intro?: string
+  items: GuidePick[]
+}
+
 /** Hand-placed text on the city map ("Scheldt", "Eilandje"). */
 export interface MapLabel {
   text: string
@@ -184,7 +198,9 @@ export interface CityGuide {
   country?: Country
   coverImage?: MediaItem
   description?: string
-  walk: { distance?: string; duration?: string }
+  mapsList?: string // a shared Google Maps list with all the pins
+  walk: { description?: string; distance?: string; duration?: string }
+  recommendations: GuideSection[]
   stops: GuideStop[]
   extras: GuideExtra[]
   labels: MapLabel[]

@@ -16,8 +16,17 @@ test.describe('Frontend', () => {
     await expect(heading).toHaveText(/Roaming Roads/i)
   })
 
-  test('Antwerp city guide: map, numbered stops, Maps links', async ({ page }) => {
+  test('Antwerp overview: recommendations and a link to the walk', async ({ page }) => {
     await page.goto('http://localhost:3000/guides/antwerpen')
+    await expect(page.locator('h1')).toHaveText(/Antwerp/)
+    await expect(page.getByRole('heading', { name: 'Where to drink' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Fiskebar' })).toHaveAttribute('href', /google\.com\/maps\/search\/\?api=1&query=Fiskebar/)
+    await page.getByRole('link', { name: /See the walk/ }).click()
+    await expect(page).toHaveURL(/\/guides\/antwerpen\/walk\/?$/)
+  })
+
+  test('Antwerp walk: map, numbered stops, Maps links', async ({ page }) => {
+    await page.goto('http://localhost:3000/guides/antwerpen/walk')
 
     await expect(page.locator('h1')).toHaveText(/Antwerp/)
     await expect(page.locator('svg[aria-label="Walking map of Antwerp"]')).toBeVisible()
@@ -34,7 +43,7 @@ test.describe('Frontend', () => {
 
   test('on a 1366×768 laptop the sticky map column fits between the navigation and the bottom of the screen', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 })
-    await page.goto('http://localhost:3000/guides/antwerpen')
+    await page.goto('http://localhost:3000/guides/antwerpen/walk')
     await page.evaluate(() => window.scrollTo(0, 900))
     await page.waitForTimeout(500)
     const nav = (await page.locator('nav').first().boundingBox())!

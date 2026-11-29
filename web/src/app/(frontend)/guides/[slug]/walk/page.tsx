@@ -1,6 +1,7 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Clock, ExternalLink, Footprints, MapPin, Navigation } from 'lucide-react';
+import { ArrowLeft, Clock, ExternalLink, Footprints, MapPin, Navigation } from 'lucide-react';
 import { data } from '@/lib/data';
 import { directionsTo, walkLinks } from '@/lib/googleMaps';
 import { EXTRA_META, EXTRA_TYPES } from '@/lib/guideExtras';
@@ -13,7 +14,7 @@ export async function generateStaticParams() {
   return (slugs.length ? slugs : ['_none']).map((slug) => ({ slug }));
 }
 
-export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function GuideWalkPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const guide = await data.getGuide(slug);
   if (!guide) notFound();
@@ -35,11 +36,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-black/10" />
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-          <p className="uppercase tracking-widest text-sm mb-2">City guide{guide.country ? ` · ${guide.country.name}` : ''}</p>
-          <h1 className="text-4xl md:text-6xl font-heading font-bold mb-4">{guide.title}</h1>
-          {guide.description && (
+          <Link href={`/guides/${slug}`} className="inline-flex items-center gap-2 uppercase tracking-widest text-sm mb-2 hover:underline">
+            <ArrowLeft size={16} />
+            {guide.title} city guide
+          </Link>
+          <h1 className="text-4xl md:text-6xl font-heading font-bold mb-4">Walking {guide.title}</h1>
+          {guide.walk.description && (
             <p className="text-lg md:text-xl max-w-2xl mb-6" style={{ fontFamily: 'Lato, sans-serif' }}>
-              {guide.description}
+              {guide.walk.description}
             </p>
           )}
           <ul className="flex flex-wrap gap-3">

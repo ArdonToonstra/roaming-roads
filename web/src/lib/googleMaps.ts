@@ -12,6 +12,9 @@ export const MAX_WAYPOINTS = 3
 /** Walking directions to one point, from wherever the visitor is now. */
 export const directionsTo = (p: GeoPoint) => `${BASE}&destination=${q(ll(p))}`
 
+/** A Maps search, for places we only know by name. */
+export const searchFor = (query: string) => `https://www.google.com/maps/search/?api=1&query=${q(query)}`
+
 export interface WalkLink {
   url: string
   from: number // 1-based stop number this part starts at

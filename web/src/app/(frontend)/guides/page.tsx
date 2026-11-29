@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Clock, Footprints, MapPin } from 'lucide-react';
 import { data } from '@/lib/data';
+import { cityArt } from '@/components/BraboHero';
 
 export default async function GuidesPage() {
   const guides = await data.getGuides();
@@ -12,17 +13,22 @@ export default async function GuidesPage() {
         <h1 className="text-4xl font-heading font-bold mb-2" style={{ color: '#4C3A7A' }}>
           City guides
         </h1>
-        <p className="text-muted-foreground mb-10">One walk through the city, plus the places worth a detour.</p>
+        <p className="text-muted-foreground mb-10">Our favourite spots in each city, plus a walk to tie them together.</p>
         {guides.length === 0 ? (
           <p className="text-muted-foreground italic">The first city guide is on its way.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {guides.map((g) => {
               const soon = g.status === 'coming_soon';
+              const Art = cityArt[g.slug];
               const card = (
                 <article className={`bg-card rounded-lg border border-border overflow-hidden shadow-sm h-full transition-all duration-300 ${soon ? 'opacity-60' : 'hover:shadow-lg hover:-translate-y-1'}`}>
-                  <div className="aspect-[4/3] relative" style={{ backgroundColor: '#4C3A7A' }}>
-                    {g.coverImage && <Image src={g.coverImage.url} alt={g.coverImage.alt || g.title} fill className="object-cover" unoptimized />}
+                  <div className="aspect-[4/3] relative" style={{ backgroundColor: Art ? '#EAF4F3' : '#4C3A7A' }}>
+                    {Art ? (
+                      <Art className="absolute inset-0 w-full h-full" preserveAspectRatio="xMidYMid slice" />
+                    ) : (
+                      g.coverImage && <Image src={g.coverImage.url} alt={g.coverImage.alt || g.title} fill className="object-cover" unoptimized />
+                    )}
                     {soon && (
                       <span className="absolute top-4 right-4 bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
                         <Clock size={12} />
