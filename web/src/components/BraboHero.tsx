@@ -45,15 +45,19 @@ const css = `
 .brabo-held { animation-name: brabo-held; }
 .brabo-fly-x { opacity: 0; animation-name: brabo-fly-x; animation-timing-function: linear; }
 .brabo-fly-y { animation-name: brabo-fly-y; }
-.brabo-spin { transform-box: fill-box; transform-origin: center; animation-name: brabo-spin; animation-timing-function: linear; }
+.brabo-spin { transform-origin: 210px 88px; animation-name: brabo-spin; animation-timing-function: linear; }
+.brabo-trail { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; animation-name: brabo-trail; }
 .brabo-splash { opacity: 0; transform-box: fill-box; transform-origin: center; animation-name: brabo-splash; animation-timing-function: ease-out; }
+.brabo-splash.late { animation-delay: 0.3s; }
+.brabo-drop { opacity: 0; animation-name: brabo-drop; }
 .brabo-spout { stroke-dasharray: 4 3; animation-name: brabo-flow; animation-timing-function: linear; }
 .brabo-cloud { animation: brabo-drift 14s ease-in-out infinite alternate; }
 .brabo-cloud.slow { animation-duration: 20s; }
 .brabo-gull { transform-box: fill-box; transform-origin: center; animation: brabo-flap 0.5s ease-in-out infinite alternate; }
 .brabo-gull-path { animation: brabo-glide 9s ease-in-out infinite alternate; }
 .brabo-waves { animation: brabo-waves 2.25s ease-in-out infinite alternate; }
-@keyframes brabo-lean { 0%, 15% { transform: rotate(0) } 38% { transform: rotate(-3deg) } 50% { transform: rotate(4deg) } 75%, 100% { transform: rotate(0) } }
+/* upright exactly at the 46% release, so the held hand and the flying one are in the same spot */
+@keyframes brabo-lean { 0%, 15% { transform: rotate(0) } 38% { transform: rotate(-3deg) } 46% { transform: rotate(0) } 54% { transform: rotate(4deg) } 75%, 100% { transform: rotate(0) } }
 @keyframes brabo-arm {
   0%, 15% { transform: rotate(0); animation-timing-function: ease-in-out }
   38% { transform: rotate(-35deg); animation-timing-function: ease-in }
@@ -63,13 +67,30 @@ const css = `
 }
 @keyframes brabo-cape { 0%, 15% { transform: rotate(0) } 38% { transform: rotate(4deg) } 50% { transform: rotate(-8deg) } 75%, 100% { transform: rotate(0) } }
 @keyframes brabo-held { 0%, 45.9% { opacity: 1 } 46%, 88% { opacity: 0 } 96%, 100% { opacity: 1 } }
-@keyframes brabo-fly-x { 0%, 45.9% { opacity: 0; transform: translateX(0) } 46% { opacity: 1; transform: translateX(0) } 72% { opacity: 1; transform: translateX(145px) } 72.1%, 100% { opacity: 0; transform: translateX(145px) } }
+@keyframes brabo-fly-x { 0%, 45.9% { opacity: 0; transform: translateX(0) } 46% { opacity: 1; transform: translateX(0) } 72% { transform: translateX(145px) } 84% { opacity: 1; transform: translateX(145px) } 84.1%, 100% { opacity: 0; transform: translateX(145px) } }
+/* after the splash at 72% the hand keeps sinking, cut off at the waterline by the clip */
 @keyframes brabo-fly-y {
   0%, 46% { transform: translateY(0); animation-timing-function: ease-out }
   55% { transform: translateY(-50px); animation-timing-function: ease-in }
-  72%, 100% { transform: translateY(210px) }
+  72% { transform: translateY(210px); animation-timing-function: ease-out }
+  84%, 100% { transform: translateY(234px) }
 }
-@keyframes brabo-spin { 0%, 46% { transform: rotate(0) } 72%, 100% { transform: rotate(720deg) } }
+/* starts at 40deg: the arm's 55deg plus the held hand's own -15deg */
+@keyframes brabo-spin { 0%, 46% { transform: rotate(40deg) } 72%, 100% { transform: rotate(760deg) } }
+/* the trail is drawn in behind the hand, with the same easing per stretch as its height */
+@keyframes brabo-trail {
+  0%, 46% { opacity: 0.35; stroke-dashoffset: 1; animation-timing-function: ease-out }
+  55% { stroke-dashoffset: 0.79; animation-timing-function: ease-in }
+  72% { opacity: 0.35; stroke-dashoffset: 0 }
+  90%, 100% { opacity: 0; stroke-dashoffset: 0 }
+}
+@keyframes brabo-drop {
+  0%, 71.9% { opacity: 0; transform: translate(0, 0) }
+  72% { opacity: 1; transform: translate(0, 0); animation-timing-function: ease-out }
+  79% { transform: translate(calc(var(--dx) / 2), var(--h)); animation-timing-function: ease-in }
+  86% { opacity: 1; transform: translate(var(--dx), 2px) }
+  86.1%, 100% { opacity: 0; transform: translate(var(--dx), 2px) }
+}
 @keyframes brabo-splash { 0%, 71.9% { opacity: 0; transform: scale(0.2) } 72% { opacity: 1; transform: scale(0.2) } 92%, 100% { opacity: 0; transform: scale(1.5) } }
 @keyframes brabo-flow { to { stroke-dashoffset: -70 } }
 @keyframes brabo-drift { to { transform: translateX(24px) } }
@@ -94,6 +115,9 @@ export default function BraboHero({ className, ...props }: React.SVGProps<SVGSVG
           <rect x={-7} y={-6} width={16} height={12} rx={4} />
           <rect x={-5} y={5} width={12} height={4} rx={2} fill={CORAL} />
         </g>
+        <clipPath id="brabo-above-water">
+          <rect x={0} y={-100} width={400} height={400} />
+        </clipPath>
       </defs>
 
       {/* Sky: drifting clouds and a gull */}
@@ -179,19 +203,26 @@ export default function BraboHero({ className, ...props }: React.SVGProps<SVGSVG
         <path d="M184.5,108 l3,4 l-3,1" stroke={P} strokeWidth={1.2} />
       </g>
 
-      {/* The hand in flight: x moves linearly, y rises then falls, so together they trace a parabola */}
-      <g className="brabo-fly-x">
-        <g className="brabo-fly-y">
-          <g className="brabo-spin">
-            <use href="#brabo-hand" transform="translate(210 88)" />
+      {/* The hand in flight: x moves linearly, y rises then falls, so together they trace a parabola; the trail approximates it with two curves meeting at the top */}
+      <path className="brabo-trail" pathLength={1} d="M210,88 Q239,38 260,38 Q300,38 355,298" fill="none" stroke={P} strokeWidth={1.5} />
+      <g clipPath="url(#brabo-above-water)">
+        <g className="brabo-fly-x">
+          <g className="brabo-fly-y">
+            <g className="brabo-spin">
+              <use href="#brabo-hand" transform="translate(210 88)" />
+            </g>
           </g>
         </g>
       </g>
-      <g className="brabo-splash" fill="none" stroke={TEAL} strokeWidth={1.5} strokeLinecap="round">
-        <ellipse cx={355} cy={300} rx={14} ry={4} />
-        <ellipse cx={355} cy={300} rx={24} ry={7} opacity={0.5} />
-        <path d="M343,296 l-4,-7 M355,293 v-9 M367,296 l4,-7" />
-      </g>
+      {['', ' late'].map((late) => (
+        <g key={late} className={`brabo-splash${late}`} fill="none" stroke={TEAL} strokeWidth={1.5}>
+          <ellipse cx={355} cy={300} rx={14} ry={4} />
+          <ellipse cx={355} cy={300} rx={24} ry={7} opacity={0.5} />
+        </g>
+      ))}
+      {[[-14, -18], [3, -26], [15, -16]].map(([dx, h]) => (
+        <circle key={dx} className="brabo-drop" cx={355} cy={296} r={1.8} fill={TEAL} style={{ '--dx': `${dx}px`, '--h': `${h}px` } as React.CSSProperties} />
+      ))}
     </svg>
   );
 }
