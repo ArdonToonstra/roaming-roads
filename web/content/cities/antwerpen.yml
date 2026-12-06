@@ -20,7 +20,6 @@ recommendations:
       - name: Mechelseplein
       - name: Dageraadplaats
       - name: Vrijdagmarkt
-      - name: Sint-Jorispoort
       - name: MAS
         description: "The area around the museum on Eilandje."
       - name: Het Pakt
@@ -39,7 +38,7 @@ recommendations:
       - name: Galgenweel
         description: "Wakeboarding and beach bars in summer."
       - name: MAS
-        description: "The exhibitions are always free, and so is the roof, with a view over Antwerp and far beyond."
+        description: "Some of the exhibitions are always free, and so is the roof, with a view over Antwerp and far beyond."
       - name: KMSKA
         description: "Royal Museum of Fine Arts Antwerp."
       - name: FOMU
@@ -67,8 +66,6 @@ recommendations:
         description: "A bit of a Belgian Hogwarts: an inner courtyard surrounded by very old buildings. The beguinage nearby is lovely too, but opens at odd times."
       - name: Sint-Pauluskerk
         description: "Many churches are free to visit; this one holds several famous paintings."
-      - name: DIVA silent garden
-        description: "A free, quiet garden behind the DIVA museum, rare in the bustle of the city."
       - name: The eruv
         description: "Follow the cables of the Jewish eruv through the neighbourhood around Centraal station and discover some Jewish culture and history, with shops you will not often see elsewhere. Free tours exist too."
         maps: false
@@ -119,20 +116,11 @@ recommendations:
         description: "Vietnamese."
       - name: Camino
         description: "Vietnamese and Korean."
-      - name: Black Smoke
-        description: "Barbecue."
       - name: Frituur Tina
         description: "Fries."
-      - name: Roest
       - name: Restaurant Veranda
       - name: Barchel
       - name: Tinsel
-      - name: Poule & Poulette # check
-      - name: De Serre # check
-      - name: Copper # check
-      - name: Native # check
-      - name: Rocky # check
-      - name: St. Vincents # check
   - title: Where to drink
     items:
       - name: De Vagant

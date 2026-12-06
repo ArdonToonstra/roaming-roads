@@ -1,15 +1,14 @@
 // Server component: a city guide's walk drawn over OSM water, parks and streets (from scripts/fetch-city.ts).
-// Same palette and no-client-JS approach as TripSchematicMap; stop markers are plain in-page links.
+// No client JS: each stop marker is a <details> laid over the map; clicking it shows the stop's name and description,
+// and name="stop" lets the browser keep only one open at a time.
 import { geoMercator, geoPath } from 'd3-geo';
 import type { CityGuide, CityMap, GeoPoint } from '@/types/content';
-import { EXTRA_META, EXTRA_TYPES } from '@/lib/guideExtras';
 import { spread } from './TripSchematicMap';
 
-// Design width: every size below is in px at this width. A phone shows the map ~0.7×, a desktop column ~1.2×,
-// so markers stay a 24 px tap target on a 343 px phone map (CityGuideMap.test.tsx pins this).
+// Design width: shapes below are sized in px at this width and scale with the map.
 const W = 480;
-const R = 16; // stop marker radius
-const XR = 11; // extra marker radius
+const MARKER = 28; // stop marker diameter in on-screen px; markers don't scale with the map
+const PHONE = 343; // narrowest map: markers are pushed apart enough not to overlap there (CityGuideMap.test.tsx pins this)
 const STREET_WIDTH: Record<string, number> = { primary: 2, secondary: 1.6, tertiary: 1.1, pedestrian: 2.2 };
 
 export default function CityGuideMap({ guide, map }: { guide: CityGuide; map: CityMap }) {
@@ -23,7 +22,7 @@ export default function CityGuideMap({ guide, map }: { guide: CityGuide; map: Ci
   const [w, h] = [x1 - x0, y1 - y0];
   if (h > w) [x0, x1] = [x0 - (h - w) / 2, x1 + (h - w) / 2];
   else if (h < w * 0.6) [y0, y1] = [y0 - (w * 0.6 - h) / 2, y1 + (w * 0.6 - h) / 2];
-  const k = (x1 - x0) / W; // keeps markers the same on-screen size however wide the frame got
+  const k = (x1 - x0) / W; // keeps strokes and labels the same on-screen size however wide the frame got
   // Cut shapes to the frame (plus a margin so the cut edge isn't visible); fetch-city only clamped them to a wider box.
   projection.clipExtent([[x0 - 10 * k, y0 - 10 * k], [x1 + 10 * k, y1 + 10 * k]]);
   const xy = (p: GeoPoint) => {
@@ -31,24 +30,14 @@ export default function CityGuideMap({ guide, map }: { guide: CityGuide; map: Ci
     return { x, y };
   };
 
-  // Stops and extras are pushed apart together, so a tip next to a stop isn't hidden under its marker.
-  const projected = [...guide.stops, ...guide.extras].map((s) => xy(s.location));
-  const placed = spread(projected, R * 2.2 * k);
-  const n = guide.stops.length;
-  const usedTypes = EXTRA_TYPES.filter((t) => guide.extras.some((e) => e.type === t));
-  const leader = (i: number) => {
-    const [p, o] = [placed[i], projected[i]];
-    return (p.x !== o.x || p.y !== o.y) && <line x1={o.x} y1={o.y} x2={p.x} y2={p.y} stroke="#4C3A7A" strokeWidth={k} />;
-  };
+  const projected = guide.stops.map((s) => xy(s.location));
+  // ponytail: spaced for a phone-width map, so on a wide desktop map close stops sit a bit further apart than needed.
+  const placed = spread(projected, MARKER * 1.1 * (W / PHONE) * k);
+  const pct = (v: number, from: number, to: number) => (((v - from) / (to - from)) * 100).toFixed(2);
 
   return (
-    <>
-      <svg
-        viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`}
-        className="block w-full h-auto lg:max-h-[calc(100vh-21rem)]" // sticky top, legend and the Maps buttons take the other 21rem
-        role="group"
-        aria-label={`Walking map of ${guide.title}`}
-      >
+    <div className="relative" role="group" aria-label={`Walking map of ${guide.title}`}>
+      <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="block w-full h-auto rounded-2xl" aria-hidden="true">
         <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="#F7F5F0" />
         {map.parks.map((ring, i) => (
           <path key={i} d={path({ type: 'Polygon', coordinates: [ring] }) ?? ''} fill="#DCEBD5" />
@@ -74,54 +63,42 @@ export default function CityGuideMap({ guide, map }: { guide: CityGuide; map: Ci
         {guide.labels.map((l) => {
           const { x, y } = xy(l.location);
           return (
-            <text key={l.text} x={x} y={y} textAnchor="middle" fontSize={12 * k} fontStyle="italic" fill="#3A7F86" stroke="#FFFFFF" strokeWidth={3 * k} paintOrder="stroke" pointerEvents="none">
+            <text key={l.text} x={x} y={y} textAnchor="middle" fontSize={12 * k} fontStyle="italic" fill="#3A7F86" stroke="#FFFFFF" strokeWidth={3 * k} paintOrder="stroke">
               {l.text}
             </text>
           );
         })}
-        {guide.extras.map((e, j) => {
-          const { Icon } = EXTRA_META[e.type];
-          const p = placed[n + j];
-          return (
-            <g key={e.name} data-role="extra">
-              <title>{e.name}</title>
-              {leader(n + j)}
-              <circle data-role="extra-marker" cx={p.x} cy={p.y} r={XR * k} fill="#2A9D8F" stroke="#FFFFFF" strokeWidth={2 * k} />
-              <Icon x={p.x - 6.5 * k} y={p.y - 6.5 * k} size={13 * k} color="#FFFFFF" strokeWidth={2.5} />
-            </g>
-          );
-        })}
-        {guide.stops.map((stop, i) => {
-          const p = placed[i];
-          return (
-            <a key={i} href={`#stop-${i + 1}`} className="group">
-              <title>{stop.name}</title>
-              {leader(i)}
-              <circle data-role="stop-marker" cx={p.x} cy={p.y} r={R * k} fill="#F57D50" stroke="#FFFFFF" strokeWidth={3 * k} className="transition-colors group-hover:fill-[#4C3A7A]" />
-              <text x={p.x} y={p.y} dy="0.35em" textAnchor="middle" fontSize={15 * k} fontWeight={700} fill="#FFFFFF" pointerEvents="none">
-                {i + 1}
-              </text>
-            </a>
-          );
+        {/* A marker pushed off its spot gets a thin line back to where the stop really is. */}
+        {placed.map((p, i) => {
+          const o = projected[i];
+          return (p.x !== o.x || p.y !== o.y) && <line key={i} x1={o.x} y1={o.y} x2={p.x} y2={p.y} stroke="#6B7280" strokeWidth={k} />;
         })}
       </svg>
-      <ul data-role="legend" className="flex flex-wrap gap-x-5 gap-y-2 px-4 py-3 text-sm text-gray-600 bg-white">
-        <li className="flex items-center gap-2">
-          <span className="w-7 border-t-4 border-dotted border-[#F57D50]" />
-          Walk
-        </li>
-        {usedTypes.map((t) => {
-          const { label, Icon } = EXTRA_META[t];
-          return (
-            <li key={t} className="flex items-center gap-2">
-              <span className="inline-flex w-5 h-5 items-center justify-center rounded-full bg-[#2A9D8F] text-white">
-                <Icon size={12} />
-              </span>
-              {label}
-            </li>
-          );
-        })}
-      </ul>
-    </>
+      {guide.stops.map((stop, i) => {
+        const [left, top] = [pct(placed[i].x, x0, x1), pct(placed[i].y, y0, y1)];
+        // Open the card away from the map's nearest edges so it stays on the map.
+        const side = +left < 100 / 3 ? 'left-0' : +left > 200 / 3 ? 'right-0' : 'left-1/2 -translate-x-1/2';
+        return (
+          <details
+            key={i}
+            name="stop"
+            data-role="stop-marker"
+            className="group absolute -translate-x-1/2 -translate-y-1/2 open:z-10"
+            style={{ left: `${left}%`, top: `${top}%` }}
+          >
+            <summary
+              aria-label={`${i + 1}. ${stop.name}`}
+              className="list-none [&::-webkit-details-marker]:hidden flex items-center justify-center w-7 h-7 rounded-full border-2 border-white shadow bg-[#F57D50] text-white text-sm font-bold cursor-pointer transition-colors hover:bg-[#2A9D8F] group-open:bg-[#2A9D8F]"
+            >
+              {i + 1}
+            </summary>
+            <div className={`absolute ${side} ${+top > 55 ? 'bottom-9' : 'top-9'} w-56 bg-white rounded-xl shadow-lg p-3`}>
+              <p className="font-heading font-bold text-gray-900">{stop.name}</p>
+              {stop.description && <p className="text-sm text-gray-600 mt-1">{stop.description}</p>}
+            </div>
+          </details>
+        );
+      })}
+    </div>
   );
 }

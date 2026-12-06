@@ -59,6 +59,11 @@
     color: hsl(0 0% 100%) !important;
   }
 
+  /* Pages that opt out of the purple headings (the city walk) */
+  .plain-headings :is(h1, h2, h3, h4, h5, h6) {
+    color: inherit !important;
+  }
+
   h1 { font-size: 2.25rem; line-height: 2.5rem; }
   h2 { font-size: 1.875rem; line-height: 2.25rem; }
   h3 { font-size: 1.5rem; line-height: 2rem; }

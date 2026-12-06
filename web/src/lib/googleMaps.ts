@@ -6,11 +6,9 @@ const q = (s: string) => encodeURIComponent(s)
 
 // Maps URLs accept at most 3 waypoints in mobile browsers and 9 elsewhere:
 // https://developers.google.com/maps/documentation/urls/get-started#directions-action
-// ponytail: sized for the strictest platform, so a 10-stop walk becomes 3 links; raise it if phones turn out to accept more.
-export const MAX_WAYPOINTS = 3
-
-/** Walking directions to one point, from wherever the visitor is now. */
-export const directionsTo = (p: GeoPoint) => `${BASE}&destination=${q(ll(p))}`
+// ponytail: sized for desktop so a walk of up to 11 stops is one link; a mobile browser may drop waypoints past the 3rd.
+// Drop this to 3 if phone users miss stops (a long walk then becomes several links).
+export const MAX_WAYPOINTS = 9
 
 /** A Maps search, for places we only know by name. */
 export const searchFor = (query: string) => `https://www.google.com/maps/search/?api=1&query=${q(query)}`
